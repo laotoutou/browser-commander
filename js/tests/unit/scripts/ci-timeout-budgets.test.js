@@ -215,6 +215,7 @@ describe('CI execution budgets', () => {
       'parity.yml storage-state Rust storage state transfer',
       'python.yml test pytest suite',
       'rust.yml coverage Rust code coverage',
+      'rust.yml test Rust Windows test compilation',
       'rust.yml test Rust test suite',
     ]);
   });
@@ -225,8 +226,9 @@ describe('CI execution budgets', () => {
     // stalled silently until its budget killed it (issue #128).
     const block = getJobBlock(readWorkflow('rust.yml'), 'test');
 
-    assert.match(block, /cargo test --all-features/);
-    assert.doesNotMatch(block, /cargo test --doc/);
+    assert.match(block, /cargo test --locked --all-features --no-run\s*$/m);
+    assert.match(block, /cargo test --locked --all-features --verbose\s*$/m);
+    assert.doesNotMatch(block, /cargo test[^\n]* --doc\b/);
   });
 
   it('warns at the same share of a budget that this invariant allows', () => {

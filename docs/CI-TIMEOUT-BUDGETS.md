@@ -138,8 +138,8 @@ with at least a fivefold margin, and always below 70% of the job's backstop.
 | `js.yml`     | `test`                    | 20 min   | Node.js test suite                        | 300s   | 1–5s                |
 | `js.yml`     | `test` (macOS)            | 20 min   | macOS Chrome startup regression           | 180s   | 15s (local Linux)   |
 | `python.yml` | `test`                    | 20 min   | pytest suite                              | 300s   | 5–10s               |
-| `rust.yml`   | `test`                    | 20 min   | Rust Windows test compilation             | 480s   | 386s (cold build)   |
-| `rust.yml`   | `test`                    | 20 min   | Rust test suite                           | 480s   | 23–86s              |
+| `rust.yml`   | `test`                    | 25 min   | Rust Windows test compilation             | 480s   | 386s (cold build)   |
+| `rust.yml`   | `test`                    | 25 min   | Rust test suite                           | 480s   | 23–86s              |
 | `rust.yml`   | `coverage`                | 15 min   | Rust code coverage                        | 480s   | 10s                 |
 | `docs.yml`   | `build-docs`              | 15 min   | Rust API docs                             | 480s   | 58s                 |
 | `parity.yml` | `parity`                  | 40 min   | Fingerprint parity suite                  | 1200s  | 26s                 |
