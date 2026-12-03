@@ -181,6 +181,33 @@ describe('explaining differences', () => {
     }
   });
 
+  it('reports the default-off Global Privacy Control API disappearing with the Chromium testing trial', () => {
+    const absent = {
+      path: 'navigator.globalPrivacyControl',
+      reference: false,
+      candidate: null,
+    };
+    const enabled = { ...absent, reference: true };
+    const { differences, unlisted } = classifyDifferences([absent, enabled], {
+      launch: 'engine',
+      extraSwitches: ['--disable-field-trial-config'],
+      requestedArgs: [],
+    });
+    assert.equal(differences[0].limitation, 'engine-launch-switches');
+    assert.deepEqual(unlisted, [differences[1]]);
+
+    for (const context of [
+      { launch: 'real', extraSwitches: ['--disable-field-trial-config'] },
+      { launch: 'engine', extraSwitches: ['--disable-features=OtherFeature'] },
+    ]) {
+      assert.equal(
+        classifyDifferences([absent], { ...context, requestedArgs: [] })
+          .unlisted.length,
+        1
+      );
+    }
+  });
+
   it('does not excuse navigator.webdriver for a launched browser', () => {
     const { unlisted } = classifyDifferences(
       [{ path: 'navigator.webdriver', reference: false, candidate: true }],
