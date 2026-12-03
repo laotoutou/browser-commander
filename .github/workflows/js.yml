@@ -291,6 +291,18 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.x'
+
+      - name: Require strict npm audits before release
+        if: >-
+          (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+          (github.event_name == 'workflow_dispatch' && github.event.inputs.release_mode == 'instant')
+        run: |
+          npm audit --package-lock-only --audit-level=high
+          bash ../experiments/issue-164/audit-consumer.sh
+
       - name: Probe the npm trusted publisher
         env:
           # Expressions have no ternary operator; this idiom is safe because
