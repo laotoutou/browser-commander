@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.35.1
+
+### Patch Changes
+
+- Use Command Stream 3 and Links Notation 0.31 so applications can share their
+  installed copies with Browser Commander. Existing trace exports remain
+  compatible. For Command Stream terminal capture, install `@xterm/headless`
+  and a working `node-pty` addon. Add `@resvg/resvg-js` and `gifenc` for
+  terminal GIFs.
+
+  Update the locked development dependency `ws` to 8.23.1 for GHSA-37g9-w4hg-h9qr.
+
+  Upgrade Command Stream to 3.0.1 so workspace and downstream installs use a patched `cross-spawn` release.
+
+  Explain the missing default-off Global Privacy Control API in engine-launched Chromium when its testing field trial is disabled.
+
 ## 0.35.0
 
 ### Minor Changes
