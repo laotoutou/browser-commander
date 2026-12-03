@@ -12,7 +12,7 @@ tarball=$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync(proces
 
 cd "$consumer_dir"
 printf '%s\n' '{"name":"browser-commander-consumer","version":"1.0.0","private":true,"type":"module","allowScripts":{"node-pty":true}}' > package.json
-npm install --ignore-scripts --no-audit --no-fund "$consumer_dir/$tarball" command-stream@3.0.0 links-notation@0.31.8 lino-arguments@0.4.1
+npm install --ignore-scripts --no-audit --no-fund "$consumer_dir/$tarball" command-stream@3.0.1 links-notation@0.31.8 lino-arguments@0.4.1
 cp "$repo_root/experiments/issue-168/consumer.mjs" ./consumer.mjs
 node --max-old-space-size=256 consumer.mjs "$repo_root/js/tests/fixtures/traces/conformance/expected"
 

@@ -81,7 +81,7 @@
   },
   "dependencies": {
     "bplist-parser": "^0.5.0",
-    "command-stream": "^3.0.0",
+    "command-stream": "^3.0.1",
     "csv-parse": "^7.0.3",
     "gifenc": "^1.0.3",
     "links-notation": "^0.31.8",
@@ -113,8 +113,5 @@
   },
   "optionalDependencies": {
     "better-sqlite3": "^13.0.3"
-  },
-  "overrides": {
-    "cross-spawn": "^7.1.2"
   }
 }
