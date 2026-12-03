@@ -15,6 +15,22 @@ browser-commander = "0.9"
 tokio = { version = "1.0", features = ["full"] }
 ```
 
+### Build without WebDriver
+
+The default `webdriver` feature includes the native Fantoccini backend for Chrome,
+Firefox, and Safari. For Chromium/CDP, Playwright, Puppeteer, and installed-browser
+profile operations, disable default features to omit Fantoccini and its transitive
+`cookie 0.16.2` dependency:
+
+```toml
+[dependencies]
+browser-commander = { version = "0.23", default-features = false }
+```
+
+With this configuration, `launch_browser` rejects WebDriver and Safari launches
+with an error asking you to enable `webdriver`. The typed WebDriver launch
+helpers require that feature. The `native-tls` feature also enables `webdriver`.
+
 ### TLS backend
 
 WebDriver connections use `rustls` by default, so a default build pulls no

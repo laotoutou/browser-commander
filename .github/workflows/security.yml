@@ -174,6 +174,9 @@ jobs:
       - name: Audit committed Cargo.lock
         run: bash scripts/audit-lockfile.sh
 
+      - name: Audit the consumer without WebDriver
+        run: bash ../experiments/issue-195/check-consumer.sh
+
   python-audit:
     name: Audit Python dependencies
     runs-on: ubuntu-24.04

@@ -69,10 +69,12 @@ pub use browser::extension_relay::{
     RelayExtension, RelayOptions, RelaySession, RelayTab,
 };
 pub use browser::parity;
+#[cfg(feature = "webdriver")]
 pub use browser::webdriver::{
-    launch_webdriver, launch_webdriver_snapshot, ManagedWebDriver, WebDriverBrowser,
-    WebDriverClient, WebDriverOptions, WebDriverSnapshotResult,
+    launch_webdriver, launch_webdriver_snapshot, ManagedWebDriver, WebDriverClient,
+    WebDriverSnapshotResult,
 };
+pub use browser::webdriver::{WebDriverBrowser, WebDriverOptions};
 pub use browser::{
     clear_cookies, find_site_sessions, read_browser_cookie_session, set_cookies, SessionSource,
     SessionValidator, SiteSession,

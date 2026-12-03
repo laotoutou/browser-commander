@@ -278,6 +278,10 @@ jobs:
           bash ../scripts/run-with-budget-warning.sh 480 "Rust test suite"
           cargo test --all-features --verbose
 
+      - name: Test build without WebDriver
+        if: runner.os == 'Linux'
+        run: cargo test --locked --no-default-features --test dependency_features
+
   # === OPENSSL-FREE BUILD ===
   # Regression guard for issue #77: taking `fantoccini` with its default
   # features pulled `openssl-sys` into every consumer's tree, so the crate

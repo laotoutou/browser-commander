@@ -191,6 +191,7 @@ pub fn build_capabilities(
 /// the `chrome-for-testing` preset when `browser_executable` is Chrome for
 /// Testing, or `default_restrictions` when the caller chose them. Other
 /// browsers get none.
+#[cfg(any(feature = "webdriver", test))]
 pub(crate) fn apply_default_restrictions(options: &mut WebDriverOptions) -> Result<Vec<String>> {
     use crate::browser::restrictions::{merge_preferences, resolve_restrictions};
     if options.browser != WebDriverBrowser::Chrome {

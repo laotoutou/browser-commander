@@ -10,10 +10,11 @@ keywords = ["browser", "automation", "testing", "e2e", "web"]
 categories = ["development-tools::testing", "web-programming"]
 
 [features]
-default = []
+default = ["webdriver"]
+webdriver = ["dep:fantoccini"]
 # Opt-in escape hatch for consumers that need the system TLS stack. Enabling it
 # brings openssl-sys back into the tree -- that is the caller's explicit choice.
-native-tls = ["fantoccini/native-tls"]
+native-tls = ["webdriver", "fantoccini/native-tls"]
 
 [dependencies]
 # Async runtime
@@ -27,8 +28,8 @@ chromiumoxide = "0.9.1"
 # default-features = false drops fantoccini's `native-tls` default, which pulls
 # openssl-sys into every consumer's tree and breaks builds on images without
 # pkg-config/OpenSSL headers. rustls-tls is a pure-Rust replacement.
-fantoccini = { version = "0.22.1", default-features = false, features = ["rustls-tls"] }
-cookie = "0.18.2"
+fantoccini = { version = "0.22.1", optional = true, default-features = false, features = ["rustls-tls"] }
+cookie = "0.18.3"
 time = "0.3.55"
 
 # Serialization
@@ -68,7 +69,7 @@ anyhow = "1.0.104"
 regex = "1.13.1"
 
 # URL handling
-url = "2.5.8"
+url = "2.5.9"
 
 # Async utilities
 futures = "0.3.34"

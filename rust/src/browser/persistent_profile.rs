@@ -163,6 +163,7 @@ pub fn prepare_session_restore(
 
 /// The warning for a Safari launch asked to keep session cookies: safaridriver
 /// runs Safari without a profile directory of its own.
+#[cfg(any(feature = "webdriver", test))]
 pub(crate) fn safari_session_cookie_warnings(
     keep_session_cookies: Option<bool>,
 ) -> Vec<SessionCookieWarning> {

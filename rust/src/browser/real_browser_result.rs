@@ -79,6 +79,7 @@ pub(super) fn real_browser_result(
         downloads,
         migration: launched.migration,
         closer: launched.closer,
+        #[cfg(feature = "webdriver")]
         webdriver: None,
     }
 }
