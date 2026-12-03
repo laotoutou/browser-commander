@@ -36,7 +36,9 @@ use crate::browser::profile_directory::{
 use crate::browser::profile_directory::{
     create_temporary_user_data_dir_with_first_run, remove_user_data_dir,
 };
-use crate::browser::webdriver::{launch_webdriver_in_profile, ManagedWebDriver, WebDriverBrowser};
+use crate::browser::webdriver::WebDriverBrowser;
+#[cfg(feature = "webdriver")]
+use crate::browser::webdriver::{launch_webdriver_in_profile, ManagedWebDriver};
 use crate::core::engine::{EngineAdapter, EngineType};
 use crate::downloads::attach_downloads;
 use crate::fingerprint::apply::{apply_fingerprint, ApplyOptions};
@@ -48,6 +50,7 @@ enum EngineBrowser {
     Chromiumoxide(Arc<ChromiumoxidePage>),
     NodeBridge(Arc<NodeBridgePage>),
     PlaywrightDriver(Arc<PlaywrightDriverPage>),
+    #[cfg(feature = "webdriver")]
     WebDriver(Arc<ManagedWebDriver>),
 }
 
@@ -57,6 +60,7 @@ impl EngineBrowser {
             Self::Chromiumoxide(page) => page.clone(),
             Self::NodeBridge(page) => page.clone(),
             Self::PlaywrightDriver(page) => page.clone(),
+            #[cfg(feature = "webdriver")]
             Self::WebDriver(page) => page.clone(),
         }
     }
@@ -73,6 +77,7 @@ impl EngineBrowser {
             Self::PlaywrightDriver(page) => {
                 let _ = page.close().await;
             }
+            #[cfg(feature = "webdriver")]
             Self::WebDriver(page) => {
                 let _ = page.close().await;
             }
@@ -218,7 +223,7 @@ pub(crate) async fn launch_with_engine(options: &LaunchOptions) -> Result<Launch
 async fn launch(
     options: &LaunchOptions,
     webdriver_browser: Option<PathBuf>,
-    mut default_restrictions: Vec<String>,
+    default_restrictions: Vec<String>,
 ) -> Result<LaunchResult> {
     let executable_path = options.executable_path.clone().or(webdriver_browser);
     let temporary_profile = options.user_data_dir.is_none();
@@ -301,6 +306,7 @@ async fn launch(
             EngineType::Puppeteer => {
                 launch_node_bridge(options, &args, env.as_ref(), &user_data_dir).await
             }
+            #[cfg(feature = "webdriver")]
             EngineType::Fantoccini => {
                 let mut native = options.webdriver.clone();
                 native.user_data_dir = Some(user_data_dir.clone());
@@ -339,10 +345,11 @@ async fn launch(
                 native.restore_tabs = restore_tabs;
                 let browser =
                     Arc::new(launch_webdriver_in_profile(native, temporary_profile).await?);
-                default_restrictions = browser.default_restrictions().to_vec();
                 let downloads = browser.downloads().cloned();
                 Ok((EngineBrowser::WebDriver(browser), downloads))
             }
+            #[cfg(not(feature = "webdriver"))]
+            EngineType::Fantoccini => Err(crate::browser::webdriver::disabled()),
         }
     }
     .await;
@@ -354,6 +361,12 @@ async fn launch(
             }
             return Err(error);
         }
+    };
+
+    #[cfg(feature = "webdriver")]
+    let default_restrictions = match &browser {
+        EngineBrowser::WebDriver(browser) => browser.default_restrictions().to_vec(),
+        _ => default_restrictions,
     };
 
     if let Some(input) = &options.storage_state {

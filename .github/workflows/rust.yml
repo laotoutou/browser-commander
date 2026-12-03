@@ -210,7 +210,10 @@ jobs:
   test:
     name: Test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 25
+    env:
+      # Full debug info makes cold MSVC linking expensive across the test binaries.
+      CARGO_PROFILE_TEST_DEBUG: ${{ matrix.os == 'windows-latest' && '0' || '2' }}
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}-test-${{ matrix.os }}
       cancel-in-progress: true
@@ -264,6 +267,14 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-
 
+      # Cold Windows builds can spend most of the test budget compiling.
+      - name: Compile Windows test binaries
+        if: runner.os == 'Windows'
+        shell: bash
+        run: >-
+          bash ../scripts/run-with-budget-warning.sh 480 "Rust Windows test compilation"
+          cargo test --locked --all-features --no-run
+
       # This step also runs the doc tests ("Doc-tests browser_commander" in its
       # log). A separate doc-test-only step used to follow it: with the default
       # feature set instead of --all-features it rebuilt the crate, ran the
@@ -276,7 +287,11 @@ jobs:
         # failed. See docs/CI-TIMEOUT-BUDGETS.md.
         run: >-
           bash ../scripts/run-with-budget-warning.sh 480 "Rust test suite"
-          cargo test --all-features --verbose
+          cargo test --locked --all-features --verbose
+
+      - name: Test build without WebDriver
+        if: runner.os == 'Linux'
+        run: cargo test --locked --no-default-features --test dependency_features
 
   # === OPENSSL-FREE BUILD ===
   # Regression guard for issue #77: taking `fantoccini` with its default

@@ -1,5 +1,7 @@
 //! Managed native WebDriver launch: driver ownership, typed API and downloads.
 
+#![cfg(feature = "webdriver")]
+
 use browser_commander::browser::webdriver::{
     build_capabilities, launch_webdriver, WebDriverBrowser, WebDriverOptions,
 };

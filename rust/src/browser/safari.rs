@@ -1,14 +1,20 @@
 //! Installed Safari and Technology Preview through classic W3C WebDriver.
 
+#[cfg(feature = "webdriver")]
 use super::{
     browser_process::BrowserCloser,
-    find_browser_source,
     launcher::Browser,
-    real_browser::{RealBrowserLaunchResult, RealBrowserOptions},
     webdriver::{launch_webdriver, ManagedWebDriver, WebDriverBrowser, WebDriverOptions},
 };
-use crate::core::engine::{EngineAdapter, EngineError, EngineType};
+use super::{
+    find_browser_source,
+    real_browser::{RealBrowserLaunchResult, RealBrowserOptions},
+};
+use crate::core::engine::EngineError;
+#[cfg(feature = "webdriver")]
+use crate::core::engine::{EngineAdapter, EngineType};
 use anyhow::Result;
+#[cfg(feature = "webdriver")]
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 pub fn is_safari_channel(channel: &str) -> bool {
@@ -30,6 +36,7 @@ pub struct SafariSetupError {
     pub driver: String,
 }
 
+#[cfg(feature = "webdriver")]
 pub(crate) fn launch_error(error: anyhow::Error, browser: WebDriverBrowser) -> anyhow::Error {
     let message = error.to_string().to_lowercase();
     if message.contains("allow remote automation")
@@ -52,10 +59,13 @@ pub(crate) fn launch_error(error: anyhow::Error, browser: WebDriverBrowser) -> a
 /// it was ready, and a ready driver refuse the new-session request (issue
 /// #128). Both are start-up failures of a driver this process owns, so a Safari
 /// launch starts a fresh driver for them, a bounded number of times.
+#[cfg(feature = "webdriver")]
 const LAUNCH_ATTEMPTS: u32 = 3;
+#[cfg(feature = "webdriver")]
 const RETRY_DELAY: Duration = Duration::from_secs(1);
 
 /// Whether a failed launch is a driver start-up failure worth a fresh driver.
+#[cfg(feature = "webdriver")]
 pub(crate) fn is_transient_start_error(error: &anyhow::Error) -> bool {
     if error.downcast_ref::<SafariSetupError>().is_some() {
         return false;
@@ -75,6 +85,7 @@ pub(crate) fn is_transient_start_error(error: &anyhow::Error) -> bool {
         || message.contains("connection reset")
 }
 
+#[cfg(feature = "webdriver")]
 async fn launch_webdriver_with_retry(options: WebDriverOptions) -> Result<ManagedWebDriver> {
     let mut attempt = 1;
     loop {
@@ -95,6 +106,7 @@ async fn launch_webdriver_with_retry(options: WebDriverOptions) -> Result<Manage
     }
 }
 
+#[cfg(feature = "webdriver")]
 fn driver_path(browser: WebDriverBrowser) -> &'static str {
     if browser == WebDriverBrowser::SafariTechnologyPreview {
         "/Applications/Safari Technology Preview.app/Contents/MacOS/safaridriver"
@@ -120,6 +132,7 @@ pub async fn open_safari_settings(technology_preview: bool) -> Result<()> {
     Ok(())
 }
 
+#[cfg(feature = "webdriver")]
 #[async_trait::async_trait]
 impl BrowserCloser for ManagedWebDriver {
     async fn close(&self) -> Result<()> {
@@ -128,10 +141,17 @@ impl BrowserCloser for ManagedWebDriver {
 }
 
 /// Launch Safari without creating a disk profile. Cookies are opt-in.
+#[cfg(feature = "webdriver")]
 pub async fn launch_safari_real(options: RealBrowserOptions) -> Result<RealBrowserLaunchResult> {
     launch_safari_real_with_webdriver(options, WebDriverOptions::default()).await
 }
 
+#[cfg(not(feature = "webdriver"))]
+pub async fn launch_safari_real(_options: RealBrowserOptions) -> Result<RealBrowserLaunchResult> {
+    Err(super::webdriver::disabled())
+}
+
+#[cfg(feature = "webdriver")]
 pub(crate) async fn launch_safari_real_with_webdriver(
     options: RealBrowserOptions,
     webdriver_options: WebDriverOptions,
@@ -236,7 +256,7 @@ pub(crate) async fn launch_safari_real_with_webdriver(
     })
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "webdriver"))]
 mod tests {
     use super::*;
 

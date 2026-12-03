@@ -746,6 +746,16 @@ pub async fn launch_browser(options: LaunchOptions) -> Result<LaunchResult, anyh
         options.persist_session_cookies.as_deref(),
         options.user_data_dir.as_deref(),
     )?;
+    #[cfg(not(feature = "webdriver"))]
+    if options.engine == EngineType::Fantoccini
+        || options
+            .channel
+            .as_deref()
+            .is_some_and(super::safari::is_safari_channel)
+    {
+        return Err(super::webdriver::disabled());
+    }
+    #[cfg(feature = "webdriver")]
     if options
         .channel
         .as_deref()
@@ -788,6 +798,7 @@ pub async fn launch_browser(options: LaunchOptions) -> Result<LaunchResult, anyh
         result.warnings = safari.warnings;
         return Ok(result);
     }
+    #[cfg(feature = "webdriver")]
     if options.engine == EngineType::Fantoccini && options.launch == LaunchMode::Real {
         return Err(anyhow::anyhow!(
             "fantoccini requires LaunchMode::Engine; use LaunchOptions::fantoccini()"

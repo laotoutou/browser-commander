@@ -285,6 +285,7 @@ impl CacheLocations {
 
     /// The chromedrivers Selenium Manager and `@puppeteer/browsers`
     /// downloaded, with their versions, newest first.
+    #[cfg(any(feature = "webdriver", test))]
     pub(crate) fn chromedrivers(&self) -> Vec<(Vec<u64>, PathBuf)> {
         let platform = self.platform;
         let name = if platform.is_windows() {
@@ -374,6 +375,7 @@ pub(crate) fn matching_chromedriver(executable: &Path) -> Option<PathBuf> {
 /// version - chromedriver checks only that, as Selenium Manager does when it
 /// pairs them. `major` reads the browser's major version and `locations`
 /// are the caches searched.
+#[cfg(any(feature = "webdriver", test))]
 pub(crate) fn chromedriver_for_with(
     executable: &Path,
     major: impl FnOnce(&Path) -> Option<u64>,
@@ -395,6 +397,7 @@ pub(crate) fn chromedriver_for_with(
 }
 
 /// [`chromedriver_for_with`] the caches of this machine.
+#[cfg(feature = "webdriver")]
 pub(crate) fn chromedriver_for(executable: &Path) -> Option<PathBuf> {
     chromedriver_for_with(
         executable,
@@ -406,6 +409,7 @@ pub(crate) fn chromedriver_for(executable: &Path) -> Option<PathBuf> {
 /// The major version of the Chrome at `executable`: on Windows from the
 /// version directory next to `chrome.exe` (which prints no `--version`),
 /// elsewhere from `--version` ("Google Chrome for Testing 131.0.6778.85").
+#[cfg(feature = "webdriver")]
 fn browser_major_version(executable: &Path) -> Option<u64> {
     let major = |text: &str| text.split('.').next()?.parse::<u64>().ok();
     if cfg!(windows) {

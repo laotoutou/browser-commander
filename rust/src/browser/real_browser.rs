@@ -241,6 +241,7 @@ pub struct RealBrowserLaunchResult {
     pub migration: Option<MigrationSummary>,
     pub(crate) closer: Arc<dyn BrowserCloser>,
     /// Native Safari session, including the complete typed W3C client.
+    #[cfg(feature = "webdriver")]
     pub webdriver: Option<Arc<crate::browser::webdriver::ManagedWebDriver>>,
 }
 

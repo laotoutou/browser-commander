@@ -53,16 +53,42 @@ fn fantoccini_uses_rustls() {
 fn native_tls_is_available_as_an_opt_in_feature() {
     let manifest = manifest();
     assert!(
-        manifest.contains("native-tls = [\"fantoccini/native-tls\"]"),
+        manifest.contains("native-tls = [\"webdriver\", \"fantoccini/native-tls\"]"),
         "the system TLS stack must stay reachable as an opt-in `native-tls` feature"
     );
 }
 
 #[test]
-fn default_feature_set_is_empty() {
+fn webdriver_is_an_optional_dependency_enabled_by_default() {
     let manifest = manifest();
-    assert!(
-        manifest.contains("default = []"),
-        "the default feature set must stay empty so no TLS backend is forced on consumers"
-    );
+    assert!(manifest.contains("default = [\"webdriver\"]"));
+    assert!(manifest.contains("webdriver = [\"dep:fantoccini\"]"));
+    assert!(fantoccini_line(&manifest).contains("optional = true"));
+}
+
+#[cfg(not(feature = "webdriver"))]
+#[tokio::test]
+async fn webdriver_and_safari_launches_require_the_feature() {
+    use browser_commander::{
+        launch_browser, launch_real_browser, LaunchOptions, RealBrowserOptions,
+    };
+
+    for options in [
+        LaunchOptions::fantoccini(),
+        LaunchOptions {
+            channel: Some("safari-technology-preview".into()),
+            ..LaunchOptions::default()
+        },
+    ] {
+        let Err(error) = launch_browser(options).await else {
+            panic!("launch must require WebDriver");
+        };
+        assert!(error.to_string().contains(" `webdriver` feature"));
+    }
+
+    let safari = RealBrowserOptions::default().channel("safari");
+    let Err(error) = launch_real_browser(safari).await else {
+        panic!("direct Safari launch must require WebDriver");
+    };
+    assert!(error.to_string().contains(" `webdriver` feature"));
 }

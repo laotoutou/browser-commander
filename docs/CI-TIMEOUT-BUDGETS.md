@@ -138,7 +138,8 @@ with at least a fivefold margin, and always below 70% of the job's backstop.
 | `js.yml`     | `test`                    | 20 min   | Node.js test suite                        | 300s   | 1–5s                |
 | `js.yml`     | `test` (macOS)            | 20 min   | macOS Chrome startup regression           | 180s   | 15s (local Linux)   |
 | `python.yml` | `test`                    | 20 min   | pytest suite                              | 300s   | 5–10s               |
-| `rust.yml`   | `test`                    | 20 min   | Rust test suite                           | 480s   | 23–86s              |
+| `rust.yml`   | `test`                    | 25 min   | Rust Windows test compilation             | 480s   | —                   |
+| `rust.yml`   | `test`                    | 25 min   | Rust test suite                           | 480s   | 23–86s              |
 | `rust.yml`   | `coverage`                | 15 min   | Rust code coverage                        | 480s   | 10s                 |
 | `docs.yml`   | `build-docs`              | 15 min   | Rust API docs                             | 480s   | 58s                 |
 | `parity.yml` | `parity`                  | 40 min   | Fingerprint parity suite                  | 1200s  | 26s                 |
@@ -160,8 +161,11 @@ feature set rebuilt the crate, cost ~77s per OS and once stalled silently on
 Windows until its 180s budget killed it. The Windows job still caches
 `rust/target`, unlike the Rust template: with it only one or two crates are
 recompiled and the suite takes 178–198s, while the restore costs 47–87s and a
-fresh save ~5 minutes of post-job time. A cold Windows build would take most
-of the 480s budget.
+fresh save ~5 minutes of post-job time. Windows compiles the all-features test
+binaries in a dedicated step so a cold build does not consume the suite's
+480s budget. Windows CI turns off debug info for the test profile to reduce
+cold-build linking time. The main test command reuses those binaries and runs
+the doctests once.
 
 The `snapshots`, `engine-suites` and `fixture-suites` rows marked _local_ came
 in with issue #128, which found real-browser suites that skip without

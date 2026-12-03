@@ -321,6 +321,7 @@ fn get_user_data_dir_creates_default() {
     assert!(dir.to_string_lossy().contains("chromiumoxide-data"));
 }
 
+#[cfg(feature = "webdriver")]
 #[tokio::test]
 async fn launch_fantoccini_owns_a_native_driver() {
     let mut options = LaunchOptions::fantoccini();

@@ -212,6 +212,20 @@ function changesFeatureConfig(extraSwitches = []) {
   );
 }
 
+function disabledGlobalPrivacyControlTrial(
+  { path, reference, candidate },
+  switches
+) {
+  // Chromium's testing field trial exposes the API even with its setting off.
+  // With the trial disabled, the probe sees an absent property instead.
+  return (
+    path === 'navigator.globalPrivacyControl' &&
+    reference === false &&
+    candidate === null &&
+    switches?.includes('--disable-field-trial-config')
+  );
+}
+
 /**
  * Explain a difference: a limitation id, `requested` for a switch the caller
  * asked for (or that follows from an option they set), or `null`.
@@ -230,8 +244,9 @@ export function explainDifference(difference, context) {
   }
   if (
     context.launch === 'engine' &&
-    FEATURE_CONFIG_SURFACES.test(path) &&
-    changesFeatureConfig(context.extraSwitches)
+    ((FEATURE_CONFIG_SURFACES.test(path) &&
+      changesFeatureConfig(context.extraSwitches)) ||
+      disabledGlobalPrivacyControlTrial(difference, context.extraSwitches))
   ) {
     return { limitation: 'engine-launch-switches' };
   }

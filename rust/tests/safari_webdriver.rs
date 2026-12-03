@@ -1,4 +1,6 @@
 // feature-parity: safari.control@native-typed safari.setup@native-typed safari.seed@native-typed safari.unsupported@native-typed
+#![cfg(feature = "webdriver")]
+
 use browser_commander::browser::find_browser_source;
 use browser_commander::browser::webdriver::{
     build_capabilities, WebDriverBrowser, WebDriverOptions,

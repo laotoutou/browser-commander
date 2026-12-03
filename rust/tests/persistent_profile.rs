@@ -12,6 +12,8 @@
 //! geckodriver (`GECKODRIVER_PATH` or `geckodriver` on PATH).
 // feature-parity: profile.session-cookies@native-typed
 
+#![cfg(feature = "webdriver")]
+
 use std::path::PathBuf;
 use std::time::Duration;
 
