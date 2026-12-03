@@ -151,6 +151,6 @@ After the fix:
 
 - GitHub Organization Secrets: https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets
 - Cargo Registry Configuration: https://doc.rust-lang.org/cargo/reference/registries.html
-- CI Run logs: https://github.com/link-foundation/browser-commander/actions/runs/21116038007/job/60721745091
+- [Archived metadata for CI run #21116038007](ci-run-21116038007-metadata.json)
 - PR #32: https://github.com/link-foundation/browser-commander/pull/32
 - crates.io package: https://crates.io/crates/browser-commander (not yet published)

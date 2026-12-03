@@ -124,7 +124,7 @@ Implement **all three solutions**:
 ## References
 
 - Issue: https://github.com/link-foundation/browser-commander/issues/29
-- CI Run: https://github.com/link-foundation/browser-commander/actions/runs/21092316062/job/60665291821
+- [Archived logs for CI run #21092316062](ci-run-21092316062.txt)
 - crates.io API: https://crates.io/api/v1/crates/browser-commander (shows crate doesn't exist)
 - GitHub Releases: https://github.com/link-foundation/browser-commander/releases (shows 10 releases)
 - Workflow file: `.github/workflows/rust.yml` (lines 273-292)

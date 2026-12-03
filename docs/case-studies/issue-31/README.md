@@ -125,5 +125,5 @@ to be configured in repository secrets for authentication with crates.io.
 ## References
 
 - Template repository: https://github.com/link-foundation/rust-ai-driven-development-pipeline-template
-- CI Run logs: https://github.com/link-foundation/browser-commander/actions/runs/21103777967/job/60691866177
+- [Analysis of CI run #21103777967](#ci-run-analysis-run-21103777967)
 - crates.io package: https://crates.io/crates/browser-commander (not yet published)
