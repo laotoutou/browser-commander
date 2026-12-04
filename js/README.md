@@ -137,9 +137,9 @@ const { browser, page } = await connectBrowser({
 const commander = makeBrowserCommander({ page });
 ```
 
-Attachment cannot change the existing process's launch arguments. Start it
-with a fixed `--remote-debugging-port` and a dedicated `--user-data-dir`, or
-let `launchBrowser()`/`launchRealBrowser()` start it.
+Attachment cannot change the existing process's launch arguments. For a local
+browser, use a fixed `--remote-debugging-port` and a dedicated
+`--user-data-dir`, or let `launchBrowser()`/`launchRealBrowser()` start it.
 
 `launchRealBrowser()` is the lower-level helper behind the default launch: it
 finds and starts an installed Chrome, Edge, Brave, or Chromium on a reserved
@@ -530,6 +530,42 @@ const { browser, page } = await connectBrowser({
 
 Playwright accepts `timeout` and Puppeteer accepts `protocolTimeout`.
 `storageState` can also seed Playwright-compatible cookies and localStorage.
+
+#### Attach to hosted Chrome with Playwright
+
+For a hosted browser, set `BROWSER_CDP_URL` to the full `wss://` browser
+endpoint supplied by your provider, including any path or query string. For
+example, see how to [create a CDP link in Cloudbrowser](https://cloudbrowser.tv/docs/connections).
+Store the endpoint in a secret and keep it out of logs.
+
+```javascript
+import { connectBrowser } from 'browser-commander';
+
+const wsEndpoint = process.env.BROWSER_CDP_URL;
+if (!wsEndpoint) {
+  throw new Error('Set BROWSER_CDP_URL to your hosted browser endpoint');
+}
+
+try {
+  const { browser, page } = await connectBrowser({
+    engine: 'playwright',
+    wsEndpoint,
+    timeout: 15_000,
+  });
+  try {
+    console.log(await page.title());
+  } finally {
+    await browser.close();
+  }
+} catch {
+  console.error('Could not attach to or read the hosted browser');
+  process.exitCode = 1;
+}
+```
+
+This reads a tab from the attached browser. With Playwright, closing this
+connected client detaches it. Use the provider's lifecycle controls to stop
+the hosted browser when you are done.
 
 ### launchRealBrowser(options)
 
