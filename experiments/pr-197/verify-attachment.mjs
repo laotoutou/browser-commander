@@ -17,7 +17,7 @@ const readme = await readFile(
 );
 const snippet = readme
   .split('#### Attach to hosted Chrome with Playwright')[1]
-  .match(/```javascript\n([\s\S]*?)\n```/)[1]
+  .match(/```javascript\r?\n([\s\S]*?)\r?\n```/)[1]
   .replace(
     "'browser-commander'",
     JSON.stringify(new URL('../../js/src/index.js', import.meta.url).href)

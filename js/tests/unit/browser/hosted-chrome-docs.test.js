@@ -9,7 +9,7 @@ const readme = readFileSync(
   'utf8'
 );
 const section = readme.split('#### Attach to hosted Chrome with Playwright')[1];
-const snippet = section.match(/```javascript\n([\s\S]*?)\n```/)[1];
+const snippet = section.match(/```javascript\r?\n([\s\S]*?)\r?\n```/)[1];
 const body = snippet.replace(
   "import { connectBrowser } from 'browser-commander';",
   ''
